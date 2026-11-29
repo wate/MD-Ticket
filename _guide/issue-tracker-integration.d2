@@ -1,0 +1,159 @@
+# 課題管理ツール連携の運用イメージ
+# =========================
+# 目的: MD-Ticketと連携先の間で、どちらへ書き込むか、どこで承認を挟むかを示す
+# 対象: issue-tracker-integration.md(手順の正本はガイドの文章)
+# 作成日: 2026-11-29
+
+## シーケンス図の宣言
+## -------------------------
+shape: sequence_diagram
+
+## レイアウトエンジンとテーマの定義
+## -------------------------
+vars: {
+  d2-config: {
+    layout-engine: elk
+    theme-id: 0
+  }
+}
+
+## アクター/コンポーネントの定義
+## -------------------------
+ユーザー: {
+  class: person_actor
+}
+
+AIエージェント: {
+  class: department
+}
+
+MD-Ticket: {
+  label: "MD-Ticket\n(.ticket/、手元の作業の場)"
+  class: business_system
+}
+
+連携先: {
+  label: "連携先\n(課題管理ツール、メンバーと共有する場)"
+  class: external_org
+}
+
+## シーケンスの定義
+## -------------------------
+# 入口1: ほかの人が連携先へ登録したものを扱う
+取り込み: {
+  ユーザー -> AIエージェント: "連携先のチケットの取り込みを依頼" {
+    class: request
+  }
+  AIエージェント -> 連携先: "件名・説明欄・更新日時を読む" {
+    class: report
+  }
+  連携先 -> AIエージェント: "取得した内容" {
+    class: report
+  }
+  連携先.読むだけ: "読むだけなので、連携先は変わらない(承認は不要)"
+  AIエージェント -> MD-Ticket: "テンプレートに沿って作成し、externalを書く" {
+    class: request
+  }
+}
+
+# 入口2: 新しく起こす(連携先への登録は「反映」と同じく承認を挟む)
+作成: {
+  ユーザー -> AIエージェント: "チケットの作成を依頼" {
+    class: request
+  }
+  AIエージェント -> MD-Ticket: "テンプレートに沿って作成(連携先へは書かない)" {
+    class: request
+  }
+}
+
+# 作業中の書き換えはMD-Ticketだけで行う
+作業: {
+  ユーザー -> AIエージェント: "作業や更新を依頼" {
+    class: request
+  }
+  AIエージェント -> MD-Ticket: "本文を書き換える(連携先へは都度反映しない)" {
+    class: request
+  }
+}
+
+# 作業の区切りで、承認を得てから連携先へ書き込む
+"反映・新規登録": {
+  ユーザー -> AIエージェント: "連携先への反映や登録を依頼" {
+    class: request
+  }
+  AIエージェント -> 連携先: "更新日時を読む" {
+    class: report
+  }
+  連携先 -> AIエージェント: "取得した更新日時(updated_atと比べて競合を確認)" {
+    class: report
+  }
+  AIエージェント -> ユーザー: "書き込む内容と連携先を提示" {
+    class: notification
+  }
+  ユーザー -> AIエージェント: "承認" {
+    class: approval
+  }
+  AIエージェント -> 連携先: "説明欄・ステータス・コメントを書き込む" {
+    class: request
+  }
+  AIエージェント -> MD-Ticket: "更新日時を取得し直し、updated_atへ記録" {
+    class: request
+  }
+}
+
+## スタイル定義
+## -------------------------
+classes: {
+  person_actor: {
+    shape: person
+    style: {
+      fill: lightblue
+    }
+  }
+  department: {
+    shape: rectangle
+    style: {
+      fill: lightgreen
+    }
+  }
+  business_system: {
+    shape: cylinder
+    style: {
+      fill: lightgray
+    }
+  }
+  external_org: {
+    shape: cloud
+    style: {
+      fill: lightyellow
+    }
+  }
+
+  # 業務メッセージ種別
+  request: {
+    style: {
+      font-size: 12
+      stroke: blue
+    }
+  }
+  approval: {
+    style: {
+      font-size: 12
+      stroke: green
+    }
+  }
+  report: {
+    style: {
+      font-size: 12
+      stroke: orange
+      stroke-dash: 3
+    }
+  }
+  notification: {
+    style: {
+      font-size: 10
+      stroke: gray
+      stroke-dash: 5
+    }
+  }
+}
