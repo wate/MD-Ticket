@@ -33,7 +33,7 @@ TICKET_DIR=.custom curl -fsSL https://raw.githubusercontent.com/wate/MD-Ticket/m
 # または
 curl -fsSL https://raw.githubusercontent.com/wate/MD-Ticket/master/install.sh | bash -s -- --dir=.custom
 
-# インストール済みのファイルを最新版に上書き更新(既存チケットは保持)
+# インストール済みのファイルを最新版に上書き更新(既存チケットとconfig.ymlは保持)
 curl -fsSL https://raw.githubusercontent.com/wate/MD-Ticket/master/install.sh | bash -s -- --force
 
 # developブランチからインストール
@@ -49,7 +49,7 @@ rm -rf MD-Ticket
 
 - `--dir=DIR` または `-d DIR`: インストール先ディレクトリ指定 (デフォルト: `.ticket`)
 - `--branch=BRANCH` または `-b BRANCH`: ダウンロード元ブランチ指定 (デフォルト: `master`)
-- `--force` または `-f`: インストール済みのファイルを最新版に上書き更新(既存チケットは保持)
+- `--force` または `-f`: インストール済みのファイルを最新版に上書き更新(既存チケットとconfig.ymlは保持)
 - `--help` または `-h`: ヘルプ表示
 
 #### 環境変数
@@ -155,10 +155,27 @@ AIエージェントにMD-Ticketを使わせるため、プロジェクトルー
 設定ファイル(任意)
 -------------------------
 
-チケット種別をカスタマイズしたい場合、`.ticket/config.yml`で管理できます。  
-設定ファイルがない場合はデフォルトの4種別(bug/task/idea/request)が使用されます。
+チケット種別は、`.ticket/config.yml`で変えられます。  
+このファイルは最初から入っていて、中身はデフォルトの4種別(bug/task/idea/request)です。  
+消しても、同じ4種別で動きます。
 
-詳細な設定方法やカスタム種別の追加例は[AGENTS.md](AGENTS.md)を参照してください。
+種別を追加するときは、次の順に進めます。例は、調査を表す`research`を足す場合です。
+
+1. `config.yml`の`types`に、種別を追加する
+
+    ```yaml
+    types:
+      research:
+        label: 調査
+        template: research.md
+        description: 技術や原因の調査
+    ```
+
+2. `_template/research.md`に、テンプレートを作る
+3. `research/`ディレクトリを作る
+
+`types`のキーが、ディレクトリの名前になります。
+`install.sh`を`--force`付きで実行して更新しても、`config.yml`と、追加したテンプレートは残ります。
 
 AGENTS.md統合ガイド
 -------------------------

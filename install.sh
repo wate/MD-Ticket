@@ -57,7 +57,7 @@ Usage:
 Options:
   -d, --dir=DIR       インストール先ディレクトリ (デフォルト: .ticket)
   -b, --branch=BRANCH ダウンロード元ブランチ (デフォルト: master)
-  -f, --force         インストール済みのファイルを上書き更新(既存チケットは保持)
+  -f, --force         インストール済みのファイルを上書き更新(既存チケットとconfig.ymlは保持)
   -h, --help          このヘルプを表示
 
 Environment Variables:
@@ -77,7 +77,7 @@ Examples:
   # developブランチからインストール
   curl -fsSL https://raw.githubusercontent.com/wate/MD-Ticket/master/install.sh | bash -s -- --branch=develop
 
-  # インストール済みのファイルを最新版に上書き更新(既存チケットは保持)
+  # インストール済みのファイルを最新版に上書き更新(既存チケットとconfig.ymlは保持)
   curl -fsSL ${RAW_URL}/install.sh | bash -s -- --force
 
 EOF
@@ -153,7 +153,7 @@ if [ -d "$TICKET_DIR" ]; then
         error "Directory '$TICKET_DIR' already exists. Use --force to update existing installation."
     fi
     warn "Force mode: Updating existing installation in '$TICKET_DIR'"
-    warn "Existing tickets will be preserved, but templates, documentation, and config.yml will be overwritten."
+    warn "Existing tickets and config.yml will be preserved, but templates and documentation will be overwritten."
 fi
 
 # インストール開始
@@ -221,13 +221,18 @@ download_file "_template/adr.md" "$TICKET_DIR/_template/adr.md"
 download_file "_template/prd.md" "$TICKET_DIR/_template/prd.md"
 
 # 設定ファイル(オプション)
-info "Downloading optional config file..."
-$DOWNLOAD_CMD "$RAW_URL/config.yml" > "$TICKET_DIR/config.yml" 2>/dev/null || warn "config.yml not found (optional)"
+# 利用者が種別を変えている場合があるため、既存のファイルは上書きしない
+if [ -f "$TICKET_DIR/config.yml" ]; then
+    info "Keeping existing config.yml"
+else
+    info "Downloading optional config file..."
+    $DOWNLOAD_CMD "$RAW_URL/config.yml" > "$TICKET_DIR/config.yml" 2>/dev/null || warn "config.yml not found (optional)"
+fi
 
 if [ "$FORCE_INSTALL" = true ]; then
     success "MD-Ticket has been updated in '$TICKET_DIR'!"
-    info "Templates, documentation, and config.yml have been updated to the latest version."
-    info "Your existing tickets have been preserved."
+    info "Templates and documentation have been updated to the latest version."
+    info "Your existing tickets and config.yml have been preserved."
 else
     success "MD-Ticket has been installed to '$TICKET_DIR'!"
 fi
