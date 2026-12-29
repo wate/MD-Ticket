@@ -3,17 +3,18 @@
 # 目的: MD-Ticketと連携先の間で、どちらへ書き込むか、どこで承認を挟むかを示す
 # 対象: issue-tracker-integration.md(手順の正本はガイドの文章)
 # 作成日: 2026-11-29
+# 必要な版: D2 v0.12.0以降(`layout: sequence`を使うため)
 
 ## シーケンス図の宣言
 ## -------------------------
-shape: sequence_diagram
+layout: sequence
 
 ## レイアウトエンジンとテーマの定義
 ## -------------------------
 vars: {
   d2-config: {
     layout-engine: elk
-    theme-id: 0
+    theme: 0
   }
 }
 
@@ -41,6 +42,7 @@ MD-Ticket: {
 ## -------------------------
 # 入口1: ほかの人が連携先へ登録したものを扱う
 取り込み: {
+  shape: edge-group
   ユーザー -> AIエージェント: "連携先のチケットの取り込みを依頼" {
     class: request
   }
@@ -50,7 +52,9 @@ MD-Ticket: {
   連携先 -> AIエージェント: "取得した内容" {
     class: report
   }
-  連携先.読むだけ: "読むだけなので、連携先は変わらない(承認は不要)"
+  連携先.読むだけ: "読むだけなので、連携先は変わらない(承認は不要)" {
+    shape: page
+  }
   AIエージェント -> MD-Ticket: "テンプレートに沿って作成し、externalを書く" {
     class: request
   }
@@ -58,6 +62,7 @@ MD-Ticket: {
 
 # 入口2: 新しく起こす(連携先への登録は「反映」と同じく承認を挟む)
 作成: {
+  shape: edge-group
   ユーザー -> AIエージェント: "チケットの作成を依頼" {
     class: request
   }
@@ -68,6 +73,7 @@ MD-Ticket: {
 
 # 作業中の書き換えはMD-Ticketだけで行う
 作業: {
+  shape: edge-group
   ユーザー -> AIエージェント: "作業や更新を依頼" {
     class: request
   }
@@ -78,6 +84,7 @@ MD-Ticket: {
 
 # 作業の区切りで、承認を得てから連携先へ書き込む
 "反映・新規登録": {
+  shape: edge-group
   ユーザー -> AIエージェント: "連携先への反映や登録を依頼" {
     class: request
   }
