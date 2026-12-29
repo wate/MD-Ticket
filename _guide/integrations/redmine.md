@@ -17,6 +17,8 @@ Redmine連携
 
 チケットの`updated_on`(ISO 8601)を、`external`の`updated_at`に記録します。
 反映前の競合の確認では、連携先の`updated_on`と`updated_at`を比べます。
+新しい場合は、チケットを履歴付き(`include=journals`)で取得し、`updated_at`より後の履歴の`details`を見ます。
+`name`が`subject`か`description`の変更があれば、件名か説明欄が変わっています。変更前後の値も、履歴に残ります。
 反映後は、`updated_on`を取得し直して記録します。
 
 項目の対応

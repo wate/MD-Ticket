@@ -33,23 +33,22 @@ TICKET_DIR=.custom curl -fsSL https://raw.githubusercontent.com/wate/MD-Ticket/m
 # または
 curl -fsSL https://raw.githubusercontent.com/wate/MD-Ticket/master/install.sh | bash -s -- --dir=.custom
 
-# インストール済みのファイルを最新版に上書き更新(既存チケットは保持)
+# インストール済みのファイルを最新版に上書き更新(既存チケットとconfig.ymlは保持)
 curl -fsSL https://raw.githubusercontent.com/wate/MD-Ticket/master/install.sh | bash -s -- --force
 
 # developブランチからインストール
 curl -fsSL https://raw.githubusercontent.com/wate/MD-Ticket/master/install.sh | bash -s -- --branch=develop
 
 # 手動インストール
-git clone https://github.com/wate/MD-Ticket.git
-cp -r MD-Ticket/.ticket /path/to/your/project/
-rm -rf MD-Ticket
+git clone --depth 1 https://github.com/wate/MD-Ticket.git /path/to/your/project/.ticket
+rm -rf /path/to/your/project/.ticket/.git
 ```
 
 #### オプション
 
 - `--dir=DIR` または `-d DIR`: インストール先ディレクトリ指定 (デフォルト: `.ticket`)
 - `--branch=BRANCH` または `-b BRANCH`: ダウンロード元ブランチ指定 (デフォルト: `master`)
-- `--force` または `-f`: インストール済みのファイルを最新版に上書き更新(既存チケットは保持)
+- `--force` または `-f`: インストール済みのファイルを最新版に上書き更新(既存チケットとconfig.ymlは保持)
 - `--help` または `-h`: ヘルプ表示
 
 #### 環境変数
@@ -68,12 +67,19 @@ AIエージェントにMD-Ticketを使わせるため、プロジェクトルー
 ```
 .ticket/
   ├ README.md      => このファイル
+  ├ USAGE.md       => 運用パターンと実践例
   ├ AGENTS.md      => エージェント向けガイドライン
   ├ LICENSE        => MITライセンス
   ├ config.yml     => チケット種別の設定ファイル(任意)
   ├ _archive/      => アーカイブ済みチケットを年月別に保存するディレクトリ
   │  └ _files/        => アーカイブ済みチケットの参考資料を格納するディレクトリ
   ├ _files/        => チケットに関連する参考資料を格納するディレクトリ
+  ├ _guide/        => 運用ルールの詳細を格納するディレクトリ
+  │  ├ integrations/                => 課題管理ツールごとの連携の差分
+  │  ├ issue-tracker-integration.md => 課題管理ツール連携のガイド
+  │  ├ reference-files.md           => 参考資料管理のガイド
+  │  ├ ticket-lifecycle.md          => 作成からアーカイブまでの手順
+  │  └ ticket-types.md              => チケット種別の判断基準
   ├ _shared/       => チケット文脈で参照される情報やADRなどの共有リソースを格納するディレクトリ
   │  ├ adr/           => ADR(Architecture Decision Record)を格納するサブディレクトリ
   │  └ prd/           => PRD(Product Requirements Document)を格納するサブディレクトリ
@@ -81,6 +87,7 @@ AIエージェントにMD-Ticketを使わせるため、プロジェクトルー
   │  ├ adr.md         => ADR(Architecture Decision Record)のテンプレートファイル
   │  ├ bug.md         => 不具合報告のテンプレートファイル
   │  ├ idea.md        => アイデアのテンプレートファイル
+  │  ├ prd.md         => PRD(Product Requirements Document)のテンプレートファイル
   │  ├ request.md     => 要望のテンプレートファイル
   │  └ task.md        => タスクのテンプレートファイル
   ├ bug/          => 不具合報告ファイルを格納するディレクトリ
@@ -109,6 +116,8 @@ AIエージェントにMD-Ticketを使わせるため、プロジェクトルー
     - 追加情報があれば既存チケットを直接更新
     - 状況に応じてディレクトリを移動(例: アイデア->タスク)  
       例: `mv request/add-feature.md task/add-feature.md`
+    - 着手したら、フロントマターに`status: in_progress`を書く  
+      複数の作業を並行して進めるときに、同じファイルを変えないようにするため
     - 完了・不要になったチケットは削除または必要に応じてアーカイブ
 3. チケットのクローズ
     - 完了したチケットは基本的に削除する
@@ -153,10 +162,27 @@ AIエージェントにMD-Ticketを使わせるため、プロジェクトルー
 設定ファイル(任意)
 -------------------------
 
-チケット種別をカスタマイズしたい場合、`.ticket/config.yml`で管理できます。  
-設定ファイルがない場合はデフォルトの4種別(bug/task/idea/request)が使用されます。
+チケット種別は、`.ticket/config.yml`で変えられます。  
+このファイルは最初から入っていて、中身はデフォルトの4種別(bug/task/idea/request)です。  
+消しても、同じ4種別で動きます。
 
-詳細な設定方法やカスタム種別の追加例は[AGENTS.md](AGENTS.md)を参照してください。
+種別を追加するときは、次の順に進めます。例は、調査を表す`research`を足す場合です。
+
+1. `config.yml`の`types`に、種別を追加する
+
+    ```yaml
+    types:
+      research:
+        label: 調査
+        template: research.md
+        description: 技術や原因の調査
+    ```
+
+2. `_template/research.md`に、テンプレートを作る
+3. `research/`ディレクトリを作る
+
+`types`のキーが、ディレクトリの名前になります。
+`install.sh`を`--force`付きで実行して更新しても、`config.yml`と、追加したテンプレートは残ります。
 
 AGENTS.md統合ガイド
 -------------------------

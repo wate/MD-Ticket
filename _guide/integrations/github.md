@@ -19,6 +19,8 @@ sub-issuesと依存関係の操作では、Issue番号ではなくIssueの数値
 
 Issueの`updated_at`(ISO 8601)を、`external`の`updated_at`に記録します。
 反映前の競合の確認では、連携先の`updated_at`と`external`の`updated_at`を比べます。
+新しい場合は、`external`の`updated_at`より後の変更を、GraphQL APIで調べます。
+件名の変更は`RenamedTitleEvent`、本文の変更は`userContentEdits`で分かります。
 反映後は、連携先の`updated_at`を取得し直して記録します。
 
 項目の対応

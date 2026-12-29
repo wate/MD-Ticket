@@ -19,6 +19,9 @@ Backlog連携
 
 課題の`updated`(ISO 8601)を、`external`の`updated_at`に記録します。
 反映前の競合の確認では、連携先の`updated`と`updated_at`を比べます。
+新しい場合は、課題コメントの一覧を取得し、`updated_at`より後の項目の`changeLog`を見ます。
+`field`が件名か詳細を指す変更があれば、件名か説明欄が変わっています。変更前後の値は、`originalValue`と`newValue`に入ります。
+課題コメントの一覧は、1回に最大100件です。足りない場合は、続きも取得します。
 反映後は、`updated`を取得し直して記録します。
 
 項目の対応
