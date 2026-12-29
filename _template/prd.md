@@ -82,7 +82,7 @@
 例：
 - ユーザーリサーチ結果: ../_files/prd-research.md
 - デザイン仕様: docs/design.md
-- 技術検討: ../_shared/adr/technology-selection.md
+- 技術検討: ../_shared/adr/001-technology-selection.md
 -->
 
 ### 関連チケット

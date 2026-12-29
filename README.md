@@ -40,9 +40,8 @@ curl -fsSL https://raw.githubusercontent.com/wate/MD-Ticket/master/install.sh | 
 curl -fsSL https://raw.githubusercontent.com/wate/MD-Ticket/master/install.sh | bash -s -- --branch=develop
 
 # 手動インストール
-git clone https://github.com/wate/MD-Ticket.git
-cp -r MD-Ticket/.ticket /path/to/your/project/
-rm -rf MD-Ticket
+git clone --depth 1 https://github.com/wate/MD-Ticket.git /path/to/your/project/.ticket
+rm -rf /path/to/your/project/.ticket/.git
 ```
 
 #### オプション
@@ -68,12 +67,19 @@ AIエージェントにMD-Ticketを使わせるため、プロジェクトルー
 ```
 .ticket/
   ├ README.md      => このファイル
+  ├ USAGE.md       => 運用パターンと実践例
   ├ AGENTS.md      => エージェント向けガイドライン
   ├ LICENSE        => MITライセンス
   ├ config.yml     => チケット種別の設定ファイル(任意)
   ├ _archive/      => アーカイブ済みチケットを年月別に保存するディレクトリ
   │  └ _files/        => アーカイブ済みチケットの参考資料を格納するディレクトリ
   ├ _files/        => チケットに関連する参考資料を格納するディレクトリ
+  ├ _guide/        => 運用ルールの詳細を格納するディレクトリ
+  │  ├ integrations/                => 課題管理ツールごとの連携の差分
+  │  ├ issue-tracker-integration.md => 課題管理ツール連携のガイド
+  │  ├ reference-files.md           => 参考資料管理のガイド
+  │  ├ ticket-lifecycle.md          => 作成からアーカイブまでの手順
+  │  └ ticket-types.md              => チケット種別の判断基準
   ├ _shared/       => チケット文脈で参照される情報やADRなどの共有リソースを格納するディレクトリ
   │  ├ adr/           => ADR(Architecture Decision Record)を格納するサブディレクトリ
   │  └ prd/           => PRD(Product Requirements Document)を格納するサブディレクトリ
@@ -81,6 +87,7 @@ AIエージェントにMD-Ticketを使わせるため、プロジェクトルー
   │  ├ adr.md         => ADR(Architecture Decision Record)のテンプレートファイル
   │  ├ bug.md         => 不具合報告のテンプレートファイル
   │  ├ idea.md        => アイデアのテンプレートファイル
+  │  ├ prd.md         => PRD(Product Requirements Document)のテンプレートファイル
   │  ├ request.md     => 要望のテンプレートファイル
   │  └ task.md        => タスクのテンプレートファイル
   ├ bug/          => 不具合報告ファイルを格納するディレクトリ

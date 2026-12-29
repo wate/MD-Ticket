@@ -415,7 +415,8 @@ rm .ticket/_files/{ticket-name}-*.{ext}
 2. `_archive/YYYY-MM/`ディレクトリを作成
 3. チケットファイルを移動し、種別プレフィックスを付与(例: `task-add-login.md`)
 4. 参考資料があれば`_archive/_files/`に移動
-5. 他チケットから参照されている場合はパスを更新
+5. アーカイブしたチケットの中のリンクを、移動先に合わせて直す([USAGE.md](../USAGE.md)の「アーカイブ後のリンク」を参照)
+6. 他チケットから参照されている場合はパスを更新
 
 ADR・PRDと共有リソース
 -------------------------
@@ -427,7 +428,9 @@ ADR・PRDと共有リソース
 
 #### 命名規則
 
-`brief-description-YYYYMMDD.md`です(例: `database-selection-20230115.md`)。
+`{連番}-brief-description.md`です(例: `001-database-selection.md`)。
+連番は3桁とし、`_shared/adr/`にある最大の番号の次を使います。
+廃止したADRの番号は、使い回しません。
 
 ### PRDの作成と管理
 
