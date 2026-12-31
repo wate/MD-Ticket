@@ -98,7 +98,27 @@ MD-Ticketの関連種別は、次のように対応させます。
 - 秘密情報: personal access tokenまたはGitHub Appの認証情報を、環境変数または連携手段の認証の仕組みに置きます
 
 GitHub Enterprise Serverを使う場合は、APIのURLも設定ファイルに書きます。
-personal access tokenは、Issueの読み書きに必要な権限だけを付けて発行します。
+
+### personal access tokenの権限
+
+fine-grained personal access tokenを使い、Issueの読み書きに必要な権限だけを付けて発行します。
+
+- `Issues`: 読み取りと書き込み
+- `Metadata`: 読み取り(自動で付きます)
+
+次のリンクを開くと、名前・期限(無期限)・権限が入力された状態で作成画面が開きます。
+対象のリポジトリはリンクで指定できないため、開いた画面で必要なものだけを選びます。
+
+- [Issue連携用のトークンを作る](https://github.com/settings/personal-access-tokens/new?name=md-ticket&expires_in=none&issues=write)
+
+`Issues`の書き込みには、作成だけでなく、更新・クローズ・コメントの追記も含まれます。
+自分が作ったIssueだけには絞れず、他の人が作ったIssueも変更の対象になります。
+
+同じトークンでプルリクエストの作成も任せる場合だけ、次の権限を足します。
+MD-Ticketの連携では使いません。
+
+- `Pull requests`: 読み取りと書き込み
+- `Contents`: 読み取り
 
 参考情報
 -------------------------
